@@ -4,7 +4,7 @@
 #include <chrono>
 #include <iostream>
 
-class Table;  // 前向声明
+#include "Table.hpp"
 
 class EaterThread {
 public:

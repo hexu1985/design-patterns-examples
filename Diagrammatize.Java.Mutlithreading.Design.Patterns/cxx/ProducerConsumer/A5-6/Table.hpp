@@ -6,7 +6,9 @@
 #include <mutex>
 #include <condition_variable>
 #include <thread>
+#include <atomic>
 
+#include "InterruptedException.hpp"
 #include "thread_name.hpp"
 
 class Table {
@@ -19,10 +21,14 @@ public:
         std::unique_lock<std::mutex> lock(mtx_);
         std::cout << current_thread::get_thread_name() << " puts " << cake << std::endl;
 
-        while (count_ >= static_cast<int>(buffer_.size())) {
+        while (count_ >= static_cast<int>(buffer_.size()) && !interrupted_) {
             std::cout << current_thread::get_thread_name() << " wait BEGIN" << std::endl;
             cv_.wait(lock);
             std::cout << current_thread::get_thread_name() << " wait END" << std::endl;
+        }
+
+        if (interrupted_) {
+            throw InterruptedException{};
         }
 
         buffer_[tail_] = cake;
@@ -35,10 +41,14 @@ public:
     std::string take() {
         std::unique_lock<std::mutex> lock(mtx_);
 
-        while (count_ <= 0) {
+        while (count_ <= 0 && !interrupted_) {
             std::cout << current_thread::get_thread_name() << " wait BEGIN" << std::endl;
             cv_.wait(lock);
             std::cout << current_thread::get_thread_name() << " wait END" << std::endl;
+        }
+
+        if (interrupted_) {
+            throw InterruptedException{};
         }
 
         std::string cake = buffer_[head_];
@@ -50,6 +60,15 @@ public:
         return cake;
     }
 
+    void interrupt() {
+        interrupted_ = true;
+        cv_.notify_all();
+    }
+
+    void reset_interrupt() {
+        interrupted_ = false;
+    }
+
 private:
     std::vector<std::string> buffer_;
     int tail_;   // 下次 put 的位置
@@ -58,4 +77,5 @@ private:
 
     std::mutex mtx_;
     std::condition_variable cv_;
+    std::atomic<bool> interrupted_{false};
 };

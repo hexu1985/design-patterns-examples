@@ -1,6 +1,11 @@
 #pragma once
 
+#include <string>
+#include <thread>
+#include <atomic>
+
 #include "thread_name.hpp"
+#include "InterruptedException.hpp"
 #include "Table.hpp"
 
 class ThreadBase {
@@ -24,7 +29,10 @@ public:
     }
 
     virtual ~ThreadBase() {
-        join();
+        interrupt();
+        if (thread_.joinable()) {
+            join();
+        }
     }
     
     virtual void run() = 0;
