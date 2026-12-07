@@ -6,14 +6,28 @@
 #include <atomic>
 #include <functional>
 
+#include "ThreadInfo.hpp"
 #include "InterruptedException.hpp"
+#include "current_thread.hpp"
 
 class Thread {
 private:
-    struct TaskBase {
+    class TaskBase {
+    public:
         virtual ~TaskBase() {}
 
         virtual void run() = 0;
+
+        void set_thread_info(std::shared_ptr<ThreadInfo> thread_info) {
+            thread_info_ = thread_info;
+        }
+
+        std::shared_ptr<ThreadInfo> get_thread_info() {
+            return thread_info_;
+        }
+
+    private:
+        std::shared_ptr<ThreadInfo> thread_info_;
     };
 
     template <typename Fn>
@@ -21,6 +35,7 @@ private:
         Task(Fn&& fn): f_(std::forward<Fn>(fn)) {}
 
         virtual void run() { 
+            current_thread::set_thread_info(this->get_thread_info());
             f_();
         }
 
@@ -41,9 +56,10 @@ private:
 
 public:
     template <typename Fn, typename... Args>
-    explicit Thread(Fn&& fn, Args&&... args)
+    explicit Thread(Fn&& fn, Args&&... args): thread_info_(std::make_shared<ThreadInfo>())
     {
         task_ = create_task(std::forward<Fn>(fn), std::forward<Args>(args)...);
+        task_->set_thread_info(thread_info_);
     }
 
     virtual ~Thread() {
@@ -54,10 +70,7 @@ public:
     }
     
     void interrupt() {
-#if 0
-        stop_requested_ = true;
-        table_.interrupt();
-#endif
+        thread_info_->stop_requested.store(true);
     } 
     
     void start() {
@@ -73,5 +86,6 @@ public:
 private:
     std::thread thread_;
     std::shared_ptr<TaskBase> task_;
+    std::shared_ptr<ThreadInfo> thread_info_;
 };
 

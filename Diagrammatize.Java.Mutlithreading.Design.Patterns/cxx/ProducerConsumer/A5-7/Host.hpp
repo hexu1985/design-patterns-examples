@@ -1,6 +1,6 @@
 #pragma once
 
-#include "thread_interrupt.hpp"
+#include "current_thread.hpp"
 #include "InterruptedException.hpp"
 #include <iostream>
 #include <chrono>

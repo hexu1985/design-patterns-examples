@@ -1,5 +1,5 @@
 #include "InterruptedException.hpp"
-#include "thread_interrupt.hpp"
+#include "current_thread.hpp"
 #include "Host.hpp"
 #include "Thread.hpp"
 
