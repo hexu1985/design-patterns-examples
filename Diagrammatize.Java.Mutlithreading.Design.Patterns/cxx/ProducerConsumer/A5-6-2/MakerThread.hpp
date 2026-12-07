@@ -7,26 +7,27 @@
 #include <iostream>
 
 #include "Table.hpp"
-#include "ThreadBase.hpp"
+#include "Thread.hpp"
+#include "current_thread.hpp"
 
-class MakerThread : public ThreadBase {
+class MakerThread : public Thread {
 public:
     MakerThread(const std::string& name, Table& table, long seed)
-        : ThreadBase(name, table), random_(seed) {}
+        : Thread(name), table_(table), random_(seed) {}
 
     ~MakerThread() {
     }
 
     void run() override {
         std::uniform_int_distribution<int> dist(0, 999);
-        while (!stop_requested_) {
+        while (!current_thread::interrupted()) {
             // Java: Thread.sleep(random.nextInt(1000));
             std::this_thread::sleep_for(
                     std::chrono::milliseconds(dist(random_)));
 
             std::string cake =
                 "[ Cake No." + std::to_string(nextId()) +
-                " by " + name_ + " ]";
+                " by " + current_thread::get_thread_name() + " ]";
             table_.put(cake);
         }
     }
@@ -38,6 +39,7 @@ private:
         return id_++;
     }
 
+    Table& table_;
     std::mt19937 random_;
 
     static int id_;                 // 蛋糕的流水号（所有糕点师共用）

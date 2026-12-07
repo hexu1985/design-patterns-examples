@@ -9,7 +9,7 @@
 int main() {
     Table table(3);  // 创建一个能放置 3 个蛋糕的桌子
 
-    std::vector<std::shared_ptr<ThreadBase>> threads = {
+    std::vector<std::shared_ptr<Thread>> threads = {
         std::make_shared<MakerThread>("MakerThread-1", table, 31415),
         std::make_shared<MakerThread>("MakerThread-2", table, 92653),
         std::make_shared<MakerThread>("MakerThread-3", table, 58979),

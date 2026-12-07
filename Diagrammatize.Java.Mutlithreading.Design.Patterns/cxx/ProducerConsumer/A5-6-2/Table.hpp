@@ -9,7 +9,7 @@
 #include <atomic>
 
 #include "InterruptedException.hpp"
-#include "thread_name.hpp"
+#include "current_thread.hpp"
 
 class Table {
 public:
@@ -21,13 +21,13 @@ public:
         std::unique_lock<std::mutex> lock(mtx_);
         std::cout << current_thread::get_thread_name() << " puts " << cake << std::endl;
 
-        while (count_ >= static_cast<int>(buffer_.size()) && !interrupted_) {
+        while (count_ >= static_cast<int>(buffer_.size()) && !current_thread::interrupted()) {
             std::cout << current_thread::get_thread_name() << " wait BEGIN" << std::endl;
             cv_.wait(lock);
             std::cout << current_thread::get_thread_name() << " wait END" << std::endl;
         }
 
-        if (interrupted_) {
+        if (current_thread::interrupted()) {
             throw InterruptedException{};
         }
 
