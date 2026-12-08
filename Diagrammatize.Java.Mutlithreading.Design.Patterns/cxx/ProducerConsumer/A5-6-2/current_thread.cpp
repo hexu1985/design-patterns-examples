@@ -14,16 +14,26 @@ void set_thread_info(std::shared_ptr<ThreadInfo> thread_info) {
 
 void interrupt() {
     std::shared_ptr<ThreadInfo> thread_info = get_thread_info_ref();
+    if (thread_info == nullptr) {
+        return;
+    }
     thread_info->stop_requested.store(true);
 }
 
 bool interrupted() {
     std::shared_ptr<ThreadInfo> thread_info = get_thread_info_ref();
+    if (thread_info == nullptr) {
+        return false;
+    }
     return thread_info->stop_requested.load();
 }
 
 const std::string& get_thread_name() {
     std::shared_ptr<ThreadInfo> thread_info = get_thread_info_ref();
+    if (thread_info == nullptr) {
+        static const std::string none;
+        return none;
+    }
     return thread_info->name;
 }
 

@@ -32,5 +32,7 @@ int main() {
         threads[i]->interrupt();
     }
 
+    table.wakeup_all();
+
     return 0;
 }

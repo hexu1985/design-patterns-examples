@@ -41,13 +41,13 @@ public:
     std::string take() {
         std::unique_lock<std::mutex> lock(mtx_);
 
-        while (count_ <= 0 && !interrupted_) {
+        while (count_ <= 0 && !current_thread::interrupted()) {
             std::cout << current_thread::get_thread_name() << " wait BEGIN" << std::endl;
             cv_.wait(lock);
             std::cout << current_thread::get_thread_name() << " wait END" << std::endl;
         }
 
-        if (interrupted_) {
+        if (current_thread::interrupted()) {
             throw InterruptedException{};
         }
 
@@ -60,13 +60,8 @@ public:
         return cake;
     }
 
-    void interrupt() {
-        interrupted_ = true;
+    void wakeup_all() {
         cv_.notify_all();
-    }
-
-    void reset_interrupt() {
-        interrupted_ = false;
     }
 
 private:
