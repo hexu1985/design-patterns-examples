@@ -6,6 +6,8 @@
 #include <QWidget>
 #include <QVBoxLayout>
 
+
+
 // Derived QPushButton intercepts mouse entry and changes
 // the decoration of the button from flat to raised
 class Decorator : public QPushButton
@@ -18,7 +20,11 @@ public:
     }
 
 protected:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     void enterEvent(QEnterEvent *evt) override
+#else
+    void enterEvent(QEvent *evt) override
+#endif
     {
         Q_UNUSED(evt);
         on_enter();
